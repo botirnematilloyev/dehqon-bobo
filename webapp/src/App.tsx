@@ -7,6 +7,7 @@ import { Splash, skyTopColor } from './Splash'
 import { skyAt } from './sun'
 import type { FarmOverview } from './types'
 import { Screen } from './ui'
+import { Icon } from './icons'
 import { Onboarding } from './screens/Onboarding'
 import { Home } from './screens/Home'
 import { RecipeFlow } from './screens/Recipe'
@@ -102,7 +103,8 @@ export function App() {
     if (boot.state === 'outside') {
       return (
         <Screen>
-          <div className="center"><div className="stack">
+          <div className="center"><div className="stack" style={{ alignItems: 'center' }}>
+            <span className="logo-tile"><Icon name="sprout" size={40} /></span>
             <h1>Dehqon Bobo</h1>
             <h2>{t.openInTelegram}</h2>
             <p className="muted">{t.openInTelegramHint}</p>
@@ -113,7 +115,10 @@ export function App() {
     if (boot.state === 'error') {
       return (
         <Screen bottom={<button className="btn" onClick={() => void start()}>{t.retry}</button>}>
-          <div className="center"><p className="error" role="alert">{boot.message}</p></div>
+          <div className="center"><div className="stack" style={{ alignItems: 'center' }}>
+            <span className="logo-tile"><Icon name="sprout" size={40} /></span>
+            <p className="error" role="alert">{boot.message}</p>
+          </div></div>
         </Screen>
       )
     }

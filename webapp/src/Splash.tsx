@@ -163,3 +163,9 @@ export function Splash(props: { sky: SkyState; motto: string; label: string }) {
 export function skyTopColor(phase: DayPhase): string {
   return palettes[phase].sky[0]
 }
+
+/** Kun qismining osmon ranglari va quyosh/oy rangi (bosh sahifa banneri uchun). */
+export function skyPalette(phase: DayPhase): { sky: string[]; sun: string; glow: string; hills: string[]; title: string; sub: string } {
+  const c = palettes[phase]
+  return { sky: c.sky, sun: c.sun, glow: c.glow, hills: [...c.hills], title: c.title, sub: c.sub }
+}

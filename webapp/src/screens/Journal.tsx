@@ -7,6 +7,7 @@ import type { BatchDetail, BatchSummary, Crop } from '../types'
 import { Screen, dateOf, fmt } from '../ui'
 import { Icon, cropIcon } from '../icons'
 import { RecipeView } from './Recipe'
+import { EmptyJournalArt } from '../illustrations'
 
 export function Journal() {
   const { api, t, lang, overview, go, back } = useApp()
@@ -24,7 +25,14 @@ export function Journal() {
   return (
     <Screen title={t.journal} onBack={back}>
       {error && <p className="error" role="alert">{error}</p>}
-      {list && list.length === 0 && <p className="muted">{t.noRecipes}</p>}
+      {list && list.length === 0 && (
+        <div className="card empty" style={{ marginTop: 24 }}>
+          <EmptyJournalArt label={t.emptyJournalTitle} />
+          <h3>{t.emptyJournalTitle}</h3>
+          <p>{t.emptyJournalText}</p>
+          <button className="btn" onClick={() => go({ name: 'recipe' })}>{t.mixSolution}</button>
+        </div>
+      )}
       {list && list.length > 0 && (
         <div className="card">
           <div className="list">

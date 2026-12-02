@@ -6,6 +6,7 @@ import { haptic } from '../telegram'
 import type { Assessment, BatchDetail } from '../types'
 import { Screen, Stepper, fmt } from '../ui'
 import { Icon } from '../icons'
+import { AllGoodArt, EmptyRecipesArt } from '../illustrations'
 
 const num = (s: string): number | undefined => {
   const v = Number(s.replace(',', '.'))
@@ -18,7 +19,7 @@ const num = (s: string): number | undefined => {
  * oldindan to'ldiriladi; dehqon o'lchaganini yozadi yoki −/+ bilan tuzatadi.
  */
 export function Measure(props: { batchId?: number }) {
-  const { api, t, lang, overview, back } = useApp()
+  const { api, t, lang, overview, back, go } = useApp()
   const [ecIn, setEcIn] = useState('')
   const [phIn, setPhIn] = useState('6.0')
   const [ecDrain, setEcDrain] = useState('')
@@ -78,12 +79,36 @@ export function Measure(props: { batchId?: number }) {
     const c = result.correction
     return (
       <Screen title={t.result} onBack={back} bottom={<button className="btn" onClick={back}>OK</button>}>
-        <div className="card soft">
-          <div className="row" style={{ gap: 24 }}>
-            {result.ec && <div className="stat"><span className="muted small">EC · {t[`st_${result.ec.status}`]}</span><b>{fmt(result.ec.value, 2)}</b><span className="muted small">/ {fmt(result.ec.expected, 2)}</span></div>}
-            {result.ph && <div className="stat"><span className="muted small">pH · {t[`st_${result.ph.status}`]}</span><b>{fmt(result.ph.value)}</b><span className="muted small">{fmt(result.ph.min)}–{fmt(result.ph.max)}</span></div>}
-          </div>
+        {/* O'lchangan qiymatlar doim ko'rinadi; retsept bo'lsa — kutilgan bilan. */}
+        <div className="stat-row">
+          {ec !== undefined && (
+            <div className={`stat-tile ${result.ec ? (result.ec.status === 'ok' ? 'ok' : 'warn') : ''}`}>
+              <span className="muted small">EC · {result.ec ? t[`st_${result.ec.status}`] : t.measured}</span>
+              <b>{fmt(ec, 2)}</b>
+              {result.ec && <span className="muted small">{t.expected(fmt(result.ec.expected, 2))}</span>}
+            </div>
+          )}
+          {ph !== undefined && (
+            <div className={`stat-tile ${result.ph ? (result.ph.status === 'ok' ? 'ok' : 'warn') : ''}`}>
+              <span className="muted small">pH · {result.ph ? t[`st_${result.ph.status}`] : t.measured}</span>
+              <b>{fmt(ph)}</b>
+              {result.ph && <span className="muted small">{t.expected(`${fmt(result.ph.min)}–${fmt(result.ph.max)}`)}</span>}
+            </div>
+          )}
+          {drain && ecD !== undefined && (
+            <div className={`stat-tile ${result.drain?.ec_status === 'high' ? 'warn' : ''}`}>
+              <span className="muted small">EC · drenaj</span>
+              <b>{fmt(ecD, 2)}</b>
+            </div>
+          )}
         </div>
+        {!result.ec && !result.ph && (
+          <div className="card empty">
+            <EmptyRecipesArt label={t.emptyRecipesTitle} />
+            <p>{t.noRecipeToCompare}</p>
+            <button className="btn" onClick={() => go({ name: 'recipe' })}>{t.mixSolution}</button>
+          </div>
+        )}
         {c && (
           <div className="card">
             <span className="bubble sm"><Icon name={c.action === 'add_water' ? 'drop' : c.action === 'add_salts' ? 'flask' : 'gauge'} size={20} /></span>
@@ -104,7 +129,15 @@ export function Measure(props: { batchId?: number }) {
         {result.advice.map((a) => adviceText(lang, a)).filter(Boolean).map((text) => (
           <p key={text} className="note"><Icon name="alert" size={18} /><span>{text}</span></p>
         ))}
-        {!c && result.advice.length === 0 && <p className="result-ok"><Icon name="check" size={22} strokeWidth={2.6} />{t.allGood}</p>}
+        {!c && result.advice.length === 0 && (result.ec || result.ph) && (
+          <div className="empty">
+            <AllGoodArt label={t.allGood} />
+            <h3>{t.allGood}</h3>
+          </div>
+        )}
+        {!result.ec && !result.ph && !c && result.advice.length === 0 && (
+          <p className="result-ok"><Icon name="check" size={22} strokeWidth={2.6} />{t.saved2}</p>
+        )}
       </Screen>
     )
   }

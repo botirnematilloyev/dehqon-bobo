@@ -5,6 +5,8 @@ import type { BatchSummary, Crop } from '../types'
 import { pickName } from '../i18n'
 import { Screen, dateOf, fmt } from '../ui'
 import { Icon, cropIcon } from '../icons'
+import { HomeBanner } from '../HomeBanner'
+import { EmptyRecipesArt } from '../illustrations'
 
 export function Home() {
   const { api, t, lang, overview, go } = useApp()
@@ -22,10 +24,7 @@ export function Home() {
 
   return (
     <Screen>
-      <div className="stack">
-        <p className="muted small">{t.hello}{name ? `, ${name}` : ''}</p>
-        <h1>Dehqon Bobo</h1>
-      </div>
+      <HomeBanner lang={lang} name={name} />
 
       <button className="hero" onClick={() => go({ name: 'recipe' })}>
         <span className="bubble light"><Icon name="flask" size={26} /></span>
@@ -69,7 +68,14 @@ export function Home() {
             <button className="pill" style={{ border: 0, cursor: 'pointer' }} onClick={() => go({ name: 'journal' })}>{t.all}</button>
           )}
         </div>
-        {recent && recent.length === 0 && <p className="muted small">{t.noRecipes}</p>}
+        {recent && recent.length === 0 && (
+          <div className="empty">
+            <EmptyRecipesArt label={t.emptyRecipesTitle} />
+            <h3>{t.emptyRecipesTitle}</h3>
+            <p>{t.emptyRecipesText}</p>
+            <button className="btn" onClick={() => go({ name: 'recipe' })}>{t.mixSolution}</button>
+          </div>
+        )}
         <div className="list">
           {recent?.map((b) => (
             <button key={b.id} className="list-row" onClick={() => go({ name: 'batch', id: b.id })}>
