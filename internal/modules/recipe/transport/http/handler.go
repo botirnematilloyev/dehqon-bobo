@@ -43,6 +43,7 @@ type PreviewRequest struct {
 	StockTankL    *float64 `json:"stock_tank_l"`   // ab: xo'jalik sozlamasi o'rniga
 	InjectorRatio *int32   `json:"injector_ratio"` // ab: 1:N
 	Acids         []string `json:"acids"`          // ishlatish tartibida
+	StrengthPct   *float64 `json:"strength_pct"`   // 30–150, yo'q = 100
 }
 
 func (r PreviewRequest) toInput() (service.PreviewInput, i18n.Key, bool) {
@@ -52,7 +53,7 @@ func (r PreviewRequest) toInput() (service.PreviewInput, i18n.Key, bool) {
 	}
 	in := service.PreviewInput{
 		CropCode: r.Crop, Stage: stage, VolumeL: r.VolumeL,
-		StockTankL: r.StockTankL, InjectorRatio: r.InjectorRatio, Acids: r.Acids,
+		StockTankL: r.StockTankL, InjectorRatio: r.InjectorRatio, Acids: r.Acids, StrengthPct: r.StrengthPct,
 	}
 	if r.Method != nil {
 		m, ok := methods[*r.Method]
@@ -83,6 +84,8 @@ func statusFromError(err error) (int, i18n.Key) {
 		return http.StatusBadRequest, msgInvalidStage
 	case errors.Is(err, domain.ErrInvalidMethod):
 		return http.StatusBadRequest, msgInvalidMethod
+	case errors.Is(err, domain.ErrInvalidStrength):
+		return http.StatusBadRequest, msgInvalidStrength
 	case errors.Is(err, domain.ErrInvalidAcid):
 		return http.StatusBadRequest, msgInvalidAcid
 	case errors.Is(err, domain.ErrWaterRequired):

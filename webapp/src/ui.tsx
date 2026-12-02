@@ -69,3 +69,39 @@ export function fmt(n: number, digits = 1): string {
 export function dateOf(unix: number, lang: string): string {
   return new Date(unix * 1000).toLocaleDateString(lang === 'uz' ? 'uz-Latn' : lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 }
+
+/** Raqam maydoni −/+ tugmalari bilan (tayyor qiymat, qo'lda ham yoziladi). */
+export function Stepper(props: {
+  id: string
+  label: string
+  value: string
+  onChange: (v: string) => void
+  step: number
+  min: number
+  max: number
+  decimals?: number
+  hint?: string
+  error?: string | null
+  decreaseLabel: string
+  increaseLabel: string
+}) {
+  const d = props.decimals ?? 0
+  const bump = (dir: 1 | -1) => {
+    const cur = Number(props.value.replace(',', '.'))
+    const base = Number.isFinite(cur) ? cur : props.min
+    const next = Math.min(props.max, Math.max(props.min, Math.round((base + dir * props.step) / props.step) * props.step))
+    props.onChange(next.toFixed(d))
+  }
+  return (
+    <div className="field">
+      <label htmlFor={props.id}>{props.label}</label>
+      <div className="stepper">
+        <button type="button" className="icon-btn" aria-label={props.decreaseLabel} onClick={() => bump(-1)}>−</button>
+        <input id={props.id} className="input" inputMode="decimal" value={props.value}
+          aria-invalid={!!props.error} onChange={(e) => props.onChange(e.target.value.replace(',', '.'))} />
+        <button type="button" className="icon-btn" aria-label={props.increaseLabel} onClick={() => bump(1)}>+</button>
+      </div>
+      {props.error ? <span className="error">{props.error}</span> : props.hint && <span className="muted small">{props.hint}</span>}
+    </div>
+  )
+}

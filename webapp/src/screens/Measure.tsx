@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ApiError } from '../api'
 import { useApp } from '../ctx'
 import { adviceText, pickName } from '../i18n'
 import { haptic } from '../telegram'
-import type { Assessment } from '../types'
-import { Screen, fmt } from '../ui'
+import type { Assessment, BatchDetail } from '../types'
+import { Screen, Stepper, fmt } from '../ui'
 import { Icon } from '../icons'
 
 const num = (s: string): number | undefined => {
@@ -12,26 +12,54 @@ const num = (s: string): number | undefined => {
   return s.trim() === '' || Number.isNaN(v) ? undefined : v
 }
 
-/** O'lchov: EC, pH (substrat/gidroponikada drenaj ham) → baholash va tuzatish. */
+/**
+ * O'lchov: EC, pH (substrat/gidroponikada drenaj ham) → baholash va tuzatish.
+ * Maydonlar oxirgi (yoki tanlangan) retseptdan kutilgan qiymatlar bilan
+ * oldindan to'ldiriladi; dehqon o'lchaganini yozadi yoki −/+ bilan tuzatadi.
+ */
 export function Measure(props: { batchId?: number }) {
   const { api, t, lang, overview, back } = useApp()
   const [ecIn, setEcIn] = useState('')
-  const [phIn, setPhIn] = useState('')
+  const [phIn, setPhIn] = useState('6.0')
   const [ecDrain, setEcDrain] = useState('')
   const [drainPct, setDrainPct] = useState('')
+  const [batch, setBatch] = useState<BatchDetail | null>(null)
   const [result, setResult] = useState<Assessment | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const drain = overview.farm.has_drain
+
+  // Retsept: berilgani yoki eng oxirgisi — kutilgan EC va pH oralig'i shundan.
+  useEffect(() => {
+    let alive = true
+    const load = async () => {
+      const id = props.batchId ?? (await api.recipes(overview.farm.id, 1)).recipes[0]?.id
+      if (id == null) return
+      const b = await api.recipe(overview.farm.id, id)
+      if (!alive) return
+      setBatch(b)
+      setEcIn(b.target_ec.toFixed(1))
+      setPhIn(((b.recipe.ph.min + b.recipe.ph.max) / 2).toFixed(1))
+    }
+    load().catch(() => undefined) // retseptsiz ham o'lchov mumkin
+    return () => { alive = false }
+  }, [api, overview.farm.id, props.batchId])
+
+  const ec = num(ecIn), ph = num(phIn), ecD = num(ecDrain), dp = num(drainPct)
+  const ecError = ec !== undefined && (ec < 0 || ec > 20) ? t.ecTooHigh : null
+  const ecDrainError = ecD !== undefined && (ecD < 0 || ecD > 20) ? t.ecTooHigh : null
+  const phError = ph !== undefined && (ph < 0 || ph > 14) ? t.phOutOfRange : null
+  const drainError = dp !== undefined && (dp < 0 || dp > 100) ? t.drainOutOfRange : null
+  const invalid = !!(ecError || ecDrainError || phError || drainError)
 
   const submit = async () => {
     setBusy(true)
     setError(null)
     try {
       const body: Record<string, unknown> = {
-        ec_in: num(ecIn), ph_in: num(phIn),
-        ...(drain ? { ec_drain: num(ecDrain), drain_pct: num(drainPct) } : {}),
-        ...(props.batchId ? { batch_id: props.batchId } : {}),
+        ec_in: ec, ph_in: ph,
+        ...(drain ? { ec_drain: ecD, drain_pct: dp } : {}),
+        ...(batch ? { batch_id: batch.id } : {}),
       }
       const res = await api.measure(overview.farm.id, body)
       setResult(res.assessment)
@@ -44,12 +72,7 @@ export function Measure(props: { batchId?: number }) {
     }
   }
 
-  const field = (id: string, label: string, value: string, set: (v: string) => void, hint?: string) => (
-    <div className="field">
-      <label htmlFor={id}>{label}{hint ? ` · ${hint}` : ''}</label>
-      <input id={id} className="input" inputMode="decimal" value={value} onChange={(e) => set(e.target.value)} />
-    </div>
-  )
+  const step = { decreaseLabel: t.decrease, increaseLabel: t.increase }
 
   if (result) {
     const c = result.correction
@@ -86,14 +109,23 @@ export function Measure(props: { batchId?: number }) {
     )
   }
 
-  const ready = num(ecIn) !== undefined || num(phIn) !== undefined || num(ecDrain) !== undefined
+  const ready = (ec !== undefined || ph !== undefined || ecD !== undefined) && !invalid
   return (
     <Screen title={t.measure} onBack={back}
       bottom={<button className="btn" disabled={!ready || busy} onClick={() => void submit()}>{t.save}</button>}>
-      {field('ec_in', t.ecIn, ecIn, setEcIn)}
-      {field('ph_in', t.phIn, phIn, setPhIn)}
-      {drain && field('ec_drain', t.ecDrain, ecDrain, setEcDrain, t.optional)}
-      {drain && field('drain_pct', t.drainPct, drainPct, setDrainPct, t.optional)}
+      {batch && <p className="muted small">{t.prefillHint}</p>}
+      <Stepper id="ec_in" label={t.ecIn} value={ecIn} onChange={setEcIn} step={0.1} min={0} max={20} decimals={1}
+        hint={batch ? t.expected(batch.target_ec.toFixed(1)) : undefined} error={ecError} {...step} />
+      <Stepper id="ph_in" label={t.phIn} value={phIn} onChange={setPhIn} step={0.1} min={0} max={14} decimals={1}
+        hint={batch ? t.expected(`${fmt(batch.recipe.ph.min)}–${fmt(batch.recipe.ph.max)}`) : undefined} error={phError} {...step} />
+      {drain && (
+        <Stepper id="ec_drain" label={`${t.ecDrain} · ${t.optional}`} value={ecDrain} onChange={setEcDrain}
+          step={0.1} min={0} max={20} decimals={1} error={ecDrainError} {...step} />
+      )}
+      {drain && (
+        <Stepper id="drain_pct" label={`${t.drainPct} · ${t.optional}`} value={drainPct} onChange={setDrainPct}
+          step={5} min={0} max={100} error={drainError} {...step} />
+      )}
       {error && <p className="error" role="alert">{error}</p>}
     </Screen>
   )

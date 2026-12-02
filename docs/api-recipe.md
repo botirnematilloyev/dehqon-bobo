@@ -22,6 +22,7 @@ necha gramm. **Hech narsa saqlamaydi** (saqlash — keyingi qadam: `solution_bat
 | `method` | `direct` (bakda) \| `ab` (A/B konsentrat). Yo'q bo'lsa — xo'jalik sozlamasi |
 | `volume_l` | `direct` uchun majburiy: ish eritmasi hajmi |
 | `stock_tank_l`, `injector_ratio` | `ab` uchun; yo'q bo'lsa xo'jalik sozlamasi. Ish eritmasi = idish × nisbat |
+| `strength_pct` | eritma kuchi, profilga nisbatan % (30–150, yo'q = 100). Barcha elementlar bir xil ulushda o'zgaradi — nisbatlar saqlanadi |
 | `acids` | ishlatish tartibida. Tavsiya: avval `H3PO4` (P baribir kerak), keyin `HNO3`. Bo'sh bo'lsa bikarbonat neytrallanmaydi |
 
 ## Hisob tartibi

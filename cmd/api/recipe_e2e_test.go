@@ -140,8 +140,18 @@ func TestRecipePreview_E2E(t *testing.T) {
 	require.True(t, warnings["water_is_estimate"])
 	require.NotEmpty(t, res.CalcVersion)
 
-	// Xatolar foydalanuvchi tilida.
-	rec = call(http.MethodPost, farmPath, `{"crop":"tomato","stage":"seedling","volume_l":200}`, "ru")
+	// Har bir seed ekinining uchala bosqichida retsept bor (000012 + 000015).
+	for _, crop := range []string{"tomato", "cucumber", "pepper", "strawberry", "lettuce"} {
+		for _, stage := range []string{"seedling", "vegetative", "fruiting"} {
+			rec = call(http.MethodPost, farmPath, `{"crop":"`+crop+`","stage":"`+stage+`","volume_l":100}`, "")
+			require.Equal(t, http.StatusOK, rec.Code, crop+" "+stage+": "+rec.Body.String())
+		}
+	}
+
+	// Xatolar foydalanuvchi tilida. Profilsiz ekin — agronom hali kiritmagan.
+	_, err = pool.Exec(ctx, `INSERT INTO crops (code, name, salinity_ecw_threshold) VALUES ('melon', '{"uz":"Qovun"}', 1.0)`)
+	require.NoError(t, err)
+	rec = call(http.MethodPost, farmPath, `{"crop":"melon","stage":"seedling","volume_l":200}`, "ru")
 	require.Equal(t, http.StatusNotFound, rec.Code)
 	require.Contains(t, rec.Body.String(), `"error":"recipe.profile_not_found"`)
 	require.Contains(t, rec.Body.String(), "рецепт")

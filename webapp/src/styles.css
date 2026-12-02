@@ -136,3 +136,12 @@ select.input { appearance: none; }
 @media (prefers-reduced-motion: reduce) {
   .splash, .splash-wrap.leaving .splash, .splash-sun, .splash-plant, .splash-drop { animation: none; }
 }
+
+/* stepper */
+.stepper { display: flex; align-items: center; gap: 8px; }
+.stepper .input { text-align: center; font-weight: 700; font-size: 18px; }
+.stepper .icon-btn { flex-shrink: 0; font-size: 22px; font-weight: 600; color: var(--primary-dark); border: 1.5px solid var(--line); }
+.input[aria-invalid="true"] { border-color: var(--bad); }
+
+/* ✓ belgisi matn ustiga tushmasin */
+.choice:has(.tick) { padding-right: 40px; }

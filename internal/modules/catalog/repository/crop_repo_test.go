@@ -32,14 +32,17 @@ func TestSeed_CropProfilesAreIonBalanced(t *testing.T) {
 	}
 	require.Equal(t, []string{"tomato", "cucumber", "pepper", "strawberry", "lettuce"}, codes)
 
-	for _, code := range []string{"tomato", "cucumber"} {
+	// Har bir ekinning uchala bosqichida profil bor (000012 + 000015).
+	for _, code := range []string{"tomato", "cucumber", "pepper", "strawberry", "lettuce"} {
 		crop, err := repo.FindCrop(ctx, code)
 		require.NoError(t, err)
 		profiles, err := repo.ListCropProfiles(ctx, crop.ID)
 		require.NoError(t, err)
-		require.Len(t, profiles, 2, code)
-		require.Equal(t, domain.StageVegetative, profiles[0].Stage)
-		require.Equal(t, domain.StageFruiting, profiles[1].Stage)
+		require.Len(t, profiles, 3, code)
+		require.Equal(t, domain.StageSeedling, profiles[0].Stage)
+		require.Equal(t, domain.StageVegetative, profiles[1].Stage)
+		require.Equal(t, domain.StageFruiting, profiles[2].Stage)
+		require.Less(t, *profiles[0].ECTarget, *profiles[1].ECTarget, "ko'chat eritmasi kuchsizroq")
 
 		for _, p := range profiles {
 			require.Equal(t, domain.ProfileDraft, p.Status, "seed agronom tasdiqlamagan")
@@ -62,7 +65,7 @@ func TestCropProfiles_CreateApproveArchive(t *testing.T) {
 	require.NoError(t, err)
 	seeded, err := repo.ListCropProfiles(ctx, crop.ID)
 	require.NoError(t, err)
-	seedFruiting := seeded[1]
+	seedFruiting := seeded[2]
 
 	approved, err := svc.ApproveCropProfile(ctx, agronomist, seedFruiting.ID)
 	require.NoError(t, err)

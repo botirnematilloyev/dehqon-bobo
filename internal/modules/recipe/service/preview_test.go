@@ -309,3 +309,31 @@ func TestPreviewService(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "tomato", p.Profile.CropCode)
 }
+
+func TestCompute_Strength(t *testing.T) {
+	farm := farmWith(water.Analysis{})
+	full, err := Compute(tomato(), farm, direct(1000))
+	require.NoError(t, err)
+	require.Equal(t, 100.0, full.StrengthPct)
+
+	in := direct(1000)
+	s := 80.0
+	in.StrengthPct = &s
+	p, err := Compute(tomato(), farm, in)
+	require.NoError(t, err)
+	require.Equal(t, 80.0, p.StrengthPct)
+	// Barcha elementlar bir xil ulushda — nisbatlar saqlanadi.
+	require.InDelta(t, 0.8*full.Achieved.K, p.Achieved.K, 0.05)
+	require.InDelta(t, 0.8*full.Achieved.Ca, p.Achieved.Ca, 0.05)
+	require.InDelta(t, 0.8*items(full.Tanks[0])["CaNO3"], items(p.Tanks[0])["CaNO3"], 1)
+	require.InDelta(t, 0.8*items(full.Tanks[1])["FeChelate"], items(p.Tanks[1])["FeChelate"], 0.002)
+	require.InDelta(t, 2.6*0.8, *p.Profile.ECTarget, 1e-9)
+	require.Less(t, p.ECEstimate, full.ECEstimate)
+
+	for _, bad := range []float64{0, 29, 151} {
+		b := bad
+		in.StrengthPct = &b
+		_, err := Compute(tomato(), farm, in)
+		require.ErrorIs(t, err, domain.ErrInvalidStrength)
+	}
+}

@@ -71,6 +71,7 @@ export interface Recipe {
   hco3_left_mmol: number
   warnings: Warning[]
   calc_version: string
+  strength_pct: number
 }
 
 export interface BatchSummary {
@@ -106,4 +107,5 @@ export interface RecipeRequest {
   volume_l?: number
   acids?: string[]
   plot_id?: number
+  strength_pct?: number
 }

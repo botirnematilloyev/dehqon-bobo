@@ -42,6 +42,8 @@ type Snapshot struct {
 	} `json:"water"`
 	Warnings    []SnapshotWarning `json:"warnings"`
 	CalcVersion string            `json:"calc_version"`
+	// StrengthPct — profilga nisbatan eritma kuchi (100 = profil o'zi).
+	StrengthPct float64 `json:"strength_pct"`
 }
 
 type NutrientsJSON struct {
@@ -131,6 +133,7 @@ func NewSnapshot(p *Preview) Snapshot {
 		Tanks: make([]SnapshotTank, 0, len(p.Tanks)), Acids: make([]SnapshotAcid, 0, len(p.Acids)),
 		TargetMgL: Nutrients(p.Target), AchievedMgL: Nutrients(p.Achieved), DeviationMgL: Nutrients(p.Deviation),
 		HCO3LeftMmol: r3(p.HCO3LeftMmol), Warnings: make([]SnapshotWarning, 0, len(p.Warnings)), CalcVersion: p.CalcVersion,
+		StrengthPct: p.StrengthPct,
 	}
 	t := p.Profile.Targets
 	s.TargetMicroMgL = &MicroJSON{Fe: t.Fe, Mn: t.Mn, B: t.B, Zn: t.Zn, Cu: t.Cu, Mo: t.Mo}

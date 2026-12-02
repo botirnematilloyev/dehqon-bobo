@@ -1273,6 +1273,7 @@ components:
         stock_tank_l: { type: number }
         injector_ratio: { type: integer }
         acids: { type: array, items: { type: string }, description: ishlatish tartibida }
+        strength_pct: { type: number, minimum: 30, maximum: 150, description: "eritma kuchi, profilga nisbatan % (yo'q = 100); barcha elementlar bir xil ulushda" }
     Nutrients:
       type: object
       properties:
@@ -1359,6 +1360,7 @@ components:
           properties: { analysis_id: { type: integer, format: int64 }, ec: { type: number } }
         warnings: { type: array, items: { $ref: '#/components/schemas/Warning' } }
         calc_version: { type: string }
+        strength_pct: { type: number }
     BatchSummary:
       type: object
       properties:

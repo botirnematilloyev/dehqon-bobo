@@ -20,6 +20,8 @@ var (
 	// taxminiy tahlil yozadi, shuning uchun bu odatda ro'y bermaydi.
 	ErrWaterRequired = errors.New("active water analysis required")
 	ErrInvalidAcid   = errors.New("unknown or incomplete acid")
+	// ErrInvalidStrength — eritma kuchi 30–150% oralig'ida.
+	ErrInvalidStrength = errors.New("strength must be 30-150 percent")
 	// ErrCatalogIncomplete — katalogda kerakli tuz yoki parametr yo'q yoki
 	// noto'g'ri (agronom tuzatishi kerak).
 	ErrCatalogIncomplete = errors.New("catalog is missing a salt or calc parameter")

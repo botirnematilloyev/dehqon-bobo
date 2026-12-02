@@ -4,7 +4,7 @@ import { useApp } from '../ctx'
 import { pickName, warningText } from '../i18n'
 import { haptic } from '../telegram'
 import type { BatchDetail, Crop, Fertilizer, Recipe, RecipeRequest, Stage } from '../types'
-import { Choice, Screen, fmt } from '../ui'
+import { Choice, Screen, Stepper, fmt } from '../ui'
 import { Icon, cropIcon, stageIcon } from '../icons'
 
 const stages: Stage[] = ['seedling', 'vegetative', 'fruiting']
@@ -19,6 +19,7 @@ export function RecipeFlow() {
   const [stage, setStage] = useState<Stage | null>(null)
   const [volume, setVolume] = useState(String(overview.plots[0]?.default_volume_l ?? 200))
   const [acids, setAcids] = useState<string[]>([])
+  const [strength, setStrength] = useState('100')
   const [recipe, setRecipe] = useState<Recipe | null>(null)
   const [saved, setSaved] = useState<BatchDetail | null>(null)
   const [busy, setBusy] = useState(false)
@@ -39,7 +40,7 @@ export function RecipeFlow() {
   }, [api, overview.water])
 
   const request = (): RecipeRequest => ({
-    crop: crop!, stage: stage!, acids,
+    crop: crop!, stage: stage!, acids, strength_pct: Number(strength),
     ...(direct ? { method: 'direct' as const, volume_l: Number(volume) } : { method: 'ab' as const }),
     ...(overview.plots[0] ? { plot_id: overview.plots[0].id } : {}),
   })
@@ -88,7 +89,8 @@ export function RecipeFlow() {
   }
 
   // ---------- 1-bosqich: tanlov ----------
-  const ready = crop && stage && (!direct || Number(volume) > 0)
+  const strengthOk = Number(strength) >= 30 && Number(strength) <= 150
+  const ready = crop && stage && strengthOk && (!direct || Number(volume) > 0)
   return (
     <Screen title={t.mixSolution} onBack={back}
       bottom={<button className="btn" disabled={!ready || busy} onClick={() => void calculate()}>{t.calculate}</button>}>
@@ -99,10 +101,13 @@ export function RecipeFlow() {
           options={stages.map((s) => ({ value: s, label: t[`st_${s}`], icon: stageIcon(s, crop) }))} />
       )}
       {crop && stage && direct && (
-        <div className="field">
-          <label htmlFor="volume">{t.tankVolume}</label>
-          <input id="volume" className="input" inputMode="decimal" value={volume} onChange={(e) => setVolume(e.target.value.replace(',', '.'))} />
-        </div>
+        <Stepper id="volume" label={t.tankVolume} value={volume} onChange={setVolume}
+          step={10} min={10} max={100000} decreaseLabel={t.decrease} increaseLabel={t.increase} />
+      )}
+      {crop && stage && (
+        <Stepper id="strength" label={t.strength} value={strength} onChange={setStrength}
+          step={10} min={30} max={150} hint={t.strengthHint}
+          error={strengthOk ? null : '30–150%'} decreaseLabel={t.decrease} increaseLabel={t.increase} />
       )}
       {crop && stage && acidList.length > 0 && (
         <div className="stack">
@@ -153,6 +158,7 @@ export function RecipeView(props: { recipe: Recipe; checklist?: boolean }) {
           <div className="stat"><span className="muted small">{t.expectedEC}</span><b>{fmt(r.ec.estimated, 2)}</b></div>
           <div className="stat"><span className="muted small">{t.phRange}</span><b>{fmt(r.ph.min)}–{fmt(r.ph.max)}</b></div>
           <div className="stat"><span className="muted small">L</span><b>{fmt(r.volume_l)}</b></div>
+          {r.strength_pct != null && r.strength_pct !== 100 && <div className="stat"><span className="muted small">%</span><b>{fmt(r.strength_pct)}</b></div>}
         </div>
         <span className={r.profile.is_reviewed ? 'pill' : 'pill warn'}>
           {r.profile.is_reviewed ? t.agronomReviewed : t.agronomNotReviewed}

@@ -10,6 +10,26 @@ import (
 	"dehqon-bobo/internal/modules/recipe/domain"
 )
 
+// Eritma kuchi chegaralari, % — 30% dan pasti ozuqa emas, 150% dan yuqorisi
+// sho'rlanish xavfi.
+const (
+	minStrengthPct = 30
+	maxStrengthPct = 150
+)
+
+func scaleProfile(p domain.Profile, f float64) domain.Profile {
+	t := p.Targets
+	p.Targets = domain.Targets{
+		NH4N: t.NH4N * f, NO3N: t.NO3N * f, P: t.P * f, K: t.K * f, Ca: t.Ca * f, Mg: t.Mg * f, S: t.S * f, Cl: t.Cl * f,
+		Fe: t.Fe * f, Mn: t.Mn * f, B: t.B * f, Zn: t.Zn * f, Cu: t.Cu * f, Mo: t.Mo * f,
+	}
+	if p.ECTarget != nil {
+		ec := *p.ECTarget * f
+		p.ECTarget = &ec
+	}
+	return p
+}
+
 // Chegaralar xato kiritishni ushlash uchun (masalan 2 o'rniga 2000000 L).
 const (
 	maxVolumeL     = 1_000_000
@@ -26,6 +46,9 @@ type PreviewInput struct {
 	StockTankL    *float64 // A/B: har bir konsentrat idishi, L
 	InjectorRatio *int32   // A/B: 1:N
 	Acids         []string // ishlatish tartibida (tavsiya: H3PO4, keyin HNO3)
+	// StrengthPct — eritma kuchi, profilga nisbatan % (nil = 100). Barcha
+	// elementlar bir xil ulushda o'zgaradi — nisbatlar saqlanadi.
+	StrengthPct *float64
 }
 
 // Warning kodlari (water paketidagilarga qo'shimcha).
@@ -77,6 +100,7 @@ type Preview struct {
 	WaterEC       float64
 	Warnings      []water.Warning
 	CalcVersion   string
+	StrengthPct   float64
 }
 
 var (
@@ -94,7 +118,17 @@ type microTarget struct {
 // Compute — sof hisob: profil + xo'jalik ma'lumoti → retsept. Bazaga
 // tegmaydi; standart qiymat ham qo'ymaydi — kerakli narsa yo'q bo'lsa xato.
 func Compute(p domain.Profile, farm domain.FarmData, in PreviewInput) (*Preview, error) {
-	out := &Preview{Profile: p, CalcVersion: water.CalcVersion}
+	out := &Preview{Profile: p, CalcVersion: water.CalcVersion, StrengthPct: 100}
+
+	// Eritma kuchi: dehqon standartni suyultiradi yoki quyuqlashtiradi.
+	if in.StrengthPct != nil {
+		s := *in.StrengthPct
+		if !(s >= minStrengthPct && s <= maxStrengthPct) {
+			return nil, domain.ErrInvalidStrength
+		}
+		p = scaleProfile(p, s/100)
+		out.Profile, out.StrengthPct = p, s
+	}
 
 	// 1) Usul va hajm.
 	out.Method = farm.Method

@@ -11,6 +11,7 @@ const (
 	msgWaterRequired     i18n.Key = "recipe.water_analysis_required"
 	msgInvalidAcid       i18n.Key = "recipe.invalid_acid"
 	msgCatalogIncomplete i18n.Key = "recipe.catalog_incomplete"
+	msgInvalidStrength   i18n.Key = "recipe.invalid_strength"
 
 	msgBatchNotFound i18n.Key = "recipe.not_found"
 	msgPlotNotFound  i18n.Key = "recipe.plot_not_found"
@@ -48,6 +49,9 @@ func init() {
 		},
 		msgInvalidAcid: {
 			i18n.Uzbek: "Kislota noto‘g‘ri yoki foizi va zichligi kiritilmagan", i18n.Russian: "Неверная кислота или не указаны концентрация и плотность",
+		},
+		msgInvalidStrength: {
+			i18n.Uzbek: "Eritma kuchi 30% dan 150% gacha bo‘lishi kerak", i18n.Russian: "Концентрация раствора должна быть от 30% до 150%",
 		},
 		msgCatalogIncomplete: {
 			i18n.Uzbek: "O‘g‘itlar yoki hisob sozlamalari to‘liq emas. Agronomga murojaat qiling", i18n.Russian: "Не хватает удобрений или параметров расчёта. Обратитесь к агроному",
