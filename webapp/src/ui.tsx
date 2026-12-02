@@ -1,3 +1,4 @@
+import type { Lang } from './i18n'
 import { useEffect, type ReactNode } from 'react'
 import { Icon } from './icons'
 import { tg } from './telegram'
@@ -103,5 +104,46 @@ export function Stepper(props: {
       </div>
       {props.error ? <span className="error">{props.error}</span> : props.hint && <span className="muted small">{props.hint}</span>}
     </div>
+  )
+}
+
+/** Til tugmasi: joriy tilning dumaloq bayrog'i; bosilsa — ikkinchi tilga o'tadi. */
+export function LangSwitch(props: { lang: Lang; onChange: (l: Lang) => void; label: string; className?: string }) {
+  const next: Lang = props.lang === 'uz' ? 'ru' : 'uz'
+  const nextName = next === 'ru' ? 'Русский' : 'O‘zbekcha'
+  return (
+    <button type="button" className={`lang-flag ${props.className ?? ''}`} lang={next}
+      aria-label={`${props.label}: ${nextName}`} title={nextName} onClick={() => props.onChange(next)}>
+      <Flag lang={props.lang} />
+    </button>
+  )
+}
+
+function Flag(props: { lang: Lang }) {
+  const id = `flag-${props.lang}`
+  return (
+    <svg width="100%" height="100%" viewBox="0 0 36 36" aria-hidden="true">
+      <defs><clipPath id={id}><circle cx="18" cy="18" r="18" /></clipPath></defs>
+      {props.lang === 'uz' ? (
+        <g clipPath={`url(#${id})`}>
+          <rect width="36" height="12" fill="#0099B5" />
+          <rect y="12" width="36" height="12" fill="#FFFFFF" />
+          <rect y="24" width="36" height="12" fill="#1EB53A" />
+          <rect y="11.4" width="36" height="1.2" fill="#CE1126" />
+          <rect y="23.4" width="36" height="1.2" fill="#CE1126" />
+          <circle cx="10.5" cy="6.2" r="4" fill="#FFFFFF" />
+          <circle cx="12" cy="6.2" r="3.4" fill="#0099B5" />
+          {[[17, 3.2], [20, 3.2], [23, 3.2], [20, 6.2], [23, 6.2], [17, 9.2], [20, 9.2], [23, 9.2]].map(([x, y]) => (
+            <circle key={`${x}-${y}`} cx={x} cy={y} r="0.75" fill="#FFFFFF" />
+          ))}
+        </g>
+      ) : (
+        <g clipPath={`url(#${id})`}>
+          <rect width="36" height="12" fill="#FFFFFF" />
+          <rect y="12" width="36" height="12" fill="#0039A6" />
+          <rect y="24" width="36" height="12" fill="#D52B1E" />
+        </g>
+      )}
+    </svg>
   )
 }

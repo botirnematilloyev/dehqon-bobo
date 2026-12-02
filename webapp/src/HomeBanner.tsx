@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import type { Lang } from './i18n'
 import { skyPalette } from './Splash'
 import { skyAt, type DayPhase } from './sun'
+import { LangSwitch } from './ui'
 
 const greetings: Record<Lang, Record<DayPhase, string>> = {
   uz: { morning: 'Xayrli tong', day: 'Xayrli kun', evening: 'Xayrli kech', night: 'Xayrli tun' },
@@ -30,19 +31,19 @@ export function dateLine(now: Date, lang: Lang): string {
 }
 
 /** Bosh sahifa tepasi: kun qismiga mos osmon, salom, sana, quyosh vaqti. */
-export function HomeBanner(props: { lang: Lang; name?: string }) {
+export function HomeBanner(props: { lang: Lang; name?: string; onLang?: (l: Lang) => void; langLabel?: string }) {
   const now = useMemo(() => new Date(), [])
   const sky = useMemo(() => skyAt(now), [now])
   const c = skyPalette(sky.phase)
   const night = sky.phase === 'night'
   const p = sky.sunProgress
-  // Kunduzi quyosh yo'li bo'ylab; tunda — oy o'ng tepada.
-  const sun = p != null ? { x: 40 + p * 300, y: 120 - Math.sin(Math.PI * p) * 70 } : { x: 300, y: 52 }
+  // Kunduzi quyosh yo'li bo'ylab; tunda — oy o'ng tomonda (tepada til tugmasi).
+  const sun = p != null ? { x: 40 + p * 300, y: 120 - Math.sin(Math.PI * p) * 70 } : { x: 330, y: 100 }
   const greet = greetings[props.lang][sky.phase]
 
   return (
     <section className={`banner banner-${sky.phase}`} aria-label={greet}>
-      <svg className="banner-art" viewBox="0 0 380 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <svg className="banner-art" viewBox="0 0 380 170" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
         <defs>
           <linearGradient id="banner-sky" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor={c.sky[0]} />
@@ -63,6 +64,7 @@ export function HomeBanner(props: { lang: Lang; name?: string }) {
         <path d="M0 146 C 120 134, 260 138, 380 144 V170 H0 Z" fill={c.hills[2]} />
         <path d="M0 158 C 120 150, 260 152, 380 156 V170 H0 Z" fill={c.hills[4]} />
       </svg>
+      {props.onLang && <LangSwitch lang={props.lang} onChange={props.onLang} label={props.langLabel ?? 'Til'} className="on-banner" />}
       <div className="banner-text">
         <span className="banner-date" style={{ color: c.sub }}>{dateLine(now, props.lang)}</span>
         <h1 style={{ color: c.title }}>{greet}{props.name ? `, ${props.name}` : ''}</h1>

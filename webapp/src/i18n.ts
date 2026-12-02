@@ -12,6 +12,12 @@ export function langFrom(code: string): Lang {
   return c.startsWith('ru') ? 'ru' : 'uz'
 }
 
+/** Server profilidagi til (uz, uz_cyr, ru) → ilova tili. */
+export function langFromLocale(locale: string | null | undefined): Lang | null {
+  if (!locale) return null
+  return locale === 'ru' ? 'ru' : 'uz'
+}
+
 /** Ko'p tilli nom: tanlangan til → o'zbekcha → birinchisi. */
 export function pickName(name: I18nName | undefined, lang: Lang): string {
   if (!name) return ''
@@ -20,6 +26,7 @@ export function pickName(name: I18nName | undefined, lang: Lang): string {
 
 const uz = {
   loading: 'Yuklanmoqda…',
+  language: 'Til',
   motto: 'Mehnatning tagi — rohat',
   openInTelegram: 'Ilovani Telegram orqali oching',
   openInTelegramHint: 'Botda /start yuboring va «Ilovani ochish» tugmasini bosing.',
@@ -105,6 +112,7 @@ const uz = {
 export type Strings = typeof uz
 
 const ru: Strings = {
+  language: 'Язык',
   loading: 'Загрузка…',
   motto: 'Терпение и труд всё перетрут',
   openInTelegram: 'Откройте приложение через Telegram',

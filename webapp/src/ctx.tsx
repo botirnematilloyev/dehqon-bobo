@@ -13,6 +13,7 @@ export type Route =
 export interface AppCtx {
   api: Api
   lang: Lang
+  setLang: (l: Lang) => void
   t: Strings
   overview: FarmOverview
   reloadFarm: () => Promise<void>

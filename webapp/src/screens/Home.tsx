@@ -9,7 +9,7 @@ import { HomeBanner } from '../HomeBanner'
 import { EmptyRecipesArt } from '../illustrations'
 
 export function Home() {
-  const { api, t, lang, overview, go } = useApp()
+  const { api, t, lang, setLang, overview, go } = useApp()
   const [recent, setRecent] = useState<BatchSummary[] | null>(null)
   const [crops, setCrops] = useState<Crop[]>([])
   const name = tg?.initDataUnsafe.user?.first_name
@@ -24,7 +24,7 @@ export function Home() {
 
   return (
     <Screen>
-      <HomeBanner lang={lang} name={name} />
+      <HomeBanner lang={lang} name={name} onLang={setLang} langLabel={t.language} />
 
       <button className="hero" onClick={() => go({ name: 'recipe' })}>
         <span className="bubble light"><Icon name="flask" size={26} /></span>

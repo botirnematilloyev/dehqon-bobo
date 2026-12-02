@@ -147,11 +147,11 @@ select.input { appearance: none; }
 .choice:has(.tick) { padding-right: 40px; }
 
 /* ---- bosh sahifa banneri ---- */
-.banner { position: relative; border-radius: var(--radius); overflow: hidden; min-height: 150px; }
+.banner { position: relative; border-radius: var(--radius); overflow: hidden; min-height: 150px; aspect-ratio: 380 / 140; }
 .banner-art { position: absolute; inset: 0; width: 100%; height: 100%; }
 .banner-text { position: relative; padding: 18px 18px 56px; display: flex; flex-direction: column; gap: 4px; }
 .banner-text h1 { font-size: 24px; }
-.banner-date { font-size: 14px; font-weight: 600; }
+.banner-date { font-size: 14px; font-weight: 600; padding-right: 48px; }
 .banner-date::first-letter { text-transform: uppercase; }
 .banner-sun { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
 
@@ -172,3 +172,9 @@ select.input { appearance: none; }
 .stat-tile.warn { box-shadow: inset 0 0 0 2px var(--warn-ink); }
 
 .logo-tile { width: 72px; height: 72px; border-radius: 22px; background: #1F4D29; color: #FFFFFF; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(31, 77, 41, 0.28); }
+
+/* Til tugmasi — dumaloq bayroq */
+.lang-flag { width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 2px solid var(--card); background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 2px 6px rgba(0, 0, 0, 0.12); cursor: pointer; overflow: hidden; flex: none; transition: transform 0.15s ease; }
+.lang-flag:active { transform: scale(0.92); }
+.lang-flag svg { display: block; }
+.lang-flag.on-banner { position: absolute; top: 12px; right: 12px; z-index: 1; border-color: rgba(255, 255, 255, 0.9); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }

@@ -24,6 +24,11 @@ export class Api {
     private fetchFn: Fetch = (...a) => fetch(...a),
   ) {}
 
+  /** Til almashganda keyingi so'rovlar (server xabarlari) shu tilda keladi. */
+  setLanguage(language: string) {
+    this.language = language
+  }
+
   /** Mini App ichidan kirish: Telegram imzolagan initData → JWT. */
   async login(): Promise<AuthResponse> {
     const res = await this.raw<AuthResponse>('POST', '/auth/telegram/webapp', { init_data: this.initData() }, false)
@@ -66,6 +71,7 @@ export class Api {
   }
 
   me = () => this.call<Profile>('GET', '/me')
+  updateProfile = (body: { locale?: string }) => this.call<Profile>('PATCH', '/me', body)
   regions = () => this.call<{ regions: Region[] }>('GET', '/regions').then((r) => r.regions)
   districts = (regionId: number) =>
     this.call<{ districts: District[] }>('GET', `/districts?region_id=${regionId}`).then((r) => r.districts)

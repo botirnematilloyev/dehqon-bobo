@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Api, ApiError } from './api'
 import { Ctx, type AppCtx, type Route } from './ctx'
-import { langFrom, strings } from './i18n'
-import { insideTelegram, setChrome, telegramLanguage, tg } from './telegram'
+import { langFrom, langFromLocale, strings, type Lang } from './i18n'
+import { haptic, insideTelegram, setChrome, telegramLanguage, tg } from './telegram'
 import { Splash, skyTopColor } from './Splash'
 import { skyAt } from './sun'
 import type { FarmOverview } from './types'
@@ -22,9 +22,22 @@ type Boot =
   | { state: 'ready'; overview: FarmOverview }
 
 export function App() {
-  const lang = langFrom(telegramLanguage())
+  // Til: avval shu qurilmada oxirgi tanlangani (splash darhol to'g'ri tilda),
+  // kirgach — server profilidagisi. Tanlov profilga saqlanadi.
+  const [lang, setLangState] = useState<Lang>(() => langFromLocale(readLang()) ?? langFrom(telegramLanguage()))
   const t = strings[lang]
-  const api = useMemo(() => new Api(() => tg?.initData ?? '', lang), [lang])
+  // Api bir marta yaratiladi: til almashganda qayta kirish va splash bo'lmasin.
+  const api = useMemo(() => new Api(() => tg?.initData ?? '', lang), [])
+  const applyLang = useCallback((l: Lang) => {
+    api.setLanguage(l)
+    setLangState(l)
+    writeLang(l)
+  }, [api])
+  const setLang = useCallback((l: Lang) => {
+    applyLang(l)
+    haptic('select')
+    api.updateProfile({ locale: l }).catch(() => undefined) // keyingi kirishda qayta urinadi
+  }, [api, applyLang])
   const [boot, setBoot] = useState<Boot>({ state: 'loading' })
   const [stack, setStack] = useState<Route[]>([{ name: 'home' }])
   // Splash kamida shuncha ko'rinadi (tez internetda ham "miltillab" o'tmasin).
@@ -78,11 +91,14 @@ export function App() {
     setBoot({ state: 'loading' })
     try {
       await api.login()
+      const me = await api.me().catch(() => null)
+      const saved = langFromLocale(me?.locale)
+      if (saved) applyLang(saved)
       await loadFarm()
     } catch (e) {
       setBoot({ state: 'error', message: e instanceof ApiError ? e.message : String(e) })
     }
-  }, [api, loadFarm])
+  }, [api, applyLang, loadFarm])
 
   useEffect(() => {
     void start()
@@ -123,12 +139,12 @@ export function App() {
       )
     }
     if (boot.state === 'onboarding') {
-      return <Onboarding api={api} lang={lang} onDone={(overview) => setBoot({ state: 'ready', overview })} />
+      return <Onboarding api={api} lang={lang} onLang={setLang} onDone={(overview) => setBoot({ state: 'ready', overview })} />
     }
 
     const route = stack[stack.length - 1]
     const ctx: AppCtx = {
-      api, lang, t,
+      api, lang, setLang, t,
       overview: boot.overview,
       reloadFarm: async () => setBoot({ state: 'ready', overview: await api.farm(boot.overview.farm.id) }),
       go: (r) => setStack((s) => [...s, r]),
@@ -145,4 +161,12 @@ export function App() {
       </Ctx.Provider>
     )
   }
+}
+
+const LANG_KEY = 'dehqon.lang'
+function readLang(): string | null {
+  try { return localStorage.getItem(LANG_KEY) } catch { return null }
+}
+function writeLang(l: Lang) {
+  try { localStorage.setItem(LANG_KEY, l) } catch { /* saqlab bo'lmasa — profil yetadi */ }
 }
